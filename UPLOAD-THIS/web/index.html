@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Test Case Migrator</title>
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark">AI</div>
+      <div><b>Test Case Migrator</b><span>Xray &rarr; Zephyr Scale</span></div>
+    </div>
+    <button class="nav-btn active" data-page="overview"><span class="num">1</span>Overview</button>
+    <button class="nav-btn" data-page="convert"><span class="num">2</span>Convert documents</button>
+    <button class="nav-btn" data-page="results"><span class="num">3</span>Review results</button>
+    <button class="nav-btn" data-page="compare"><span class="num">4</span>Before vs After</button>
+    <button class="nav-btn" data-page="accuracy"><span class="num">5</span>Accuracy check</button>
+    <button class="nav-btn" data-page="how"><span class="num">6</span>How it works</button>
+    <button class="nav-btn" data-page="team"><span class="num">7</span>Team &amp; activity</button>
+    <div class="side-foot">
+      <div class="me" id="me" hidden>
+        <div class="avatar" id="me-av"></div>
+        <div class="me-txt"><b id="me-name"></b><span id="me-sub"></span></div>
+        <button class="me-out" id="btn-logout" title="Sign out">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></button>
+      </div>
+      <div id="side-ai"><span class="dot"></span>Checking AI...</div>
+      <div class="mt small">Runs 100% offline on this laptop.<br>Sample data is fictional.</div>
+      <button class="exit-btn" id="btn-exit" title="Stop the app and the AI engine, free the GPU">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+        Exit &amp; free GPU</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ============================ 1 OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="hero">
+        <div class="card">
+          <div class="eyebrow">AI upgrade</div>
+          <h1>Convert Word test specifications into Zephyr Scale with AI</h1>
+          <p>Builds on an earlier rule-based tool that converts the standard Xray Word export. This upgrade uses a local AI model that reads <b>any</b> document layout,
+            checks its own work and reviews the quality of every test case before import.</p>
+          <div class="flow">
+            <div class="flow-step"><div class="n">1</div><b>Read</b><span>Word files exported from Xray or written by hand</span></div>
+            <div class="flow-step"><div class="n">2</div><b>Understand</b><span>AI extracts every field and step, then self-checks</span></div>
+            <div class="flow-step"><div class="n">3</div><b>Review</b><span>Finds missing results, vague steps and duplicates</span></div>
+            <div class="flow-step"><div class="n">4</div><b>Export</b><span>Zephyr Scale import CSV + review workbook</span></div>
+          </div>
+          <div class="row mt">
+            <button class="btn primary big" data-goto="convert">Start a conversion &rarr;</button>
+            <button class="btn big" data-goto="compare">See Before vs After</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>What changes</h2>
+          <div class="ba">
+            <div class="b"><h4>Rule-based tool (before)</h4>
+              <ul><li>Reads one fixed Word layout only</li><li>Other layouts are skipped</li><li>Wrong data needs manual fixing</li><li>No quality review</li><li>No proof of accuracy</li></ul></div>
+            <div class="a"><h4>AI converter (after)</h4>
+              <ul><li>Reads any layout: tables, lists, text</li><li>AI self-checks and corrects itself</li><li>Maps values to Zephyr rules</li><li>Flags missing results, vague steps, duplicates</li><li>Accuracy measured on every run</li></ul></div>
+          </div>
+          <div id="ov-status" class="mt"></div>
+        </div>
+      </div>
+      <div class="grid g4 mt" id="ov-kpis"></div>
+    </section>
+
+    <!-- ============================ 2 CONVERT -->
+    <section class="page" id="page-convert">
+      <div class="page-head"><div><div class="eyebrow">Step 2</div><h1>Convert documents</h1>
+        <p>Pick the Word documents, then run the AI converter. You can also run the rule-based tool on the same documents to compare.</p></div></div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="row"><h2 style="margin:0">Documents</h2><span class="spacer"></span>
+            <div class="seg" id="src-seg"><button class="on" data-src="sample">Sample set</button><button data-src="upload">Upload my files</button></div></div>
+          <div id="src-sample" class="mt">
+            <div class="row small muted" style="margin-bottom:8px">
+              <label><input type="checkbox" id="chk-all" checked> Select all</label><span class="spacer"></span>
+              <span id="sel-count"></span>
+            </div>
+            <div class="doclist" id="doclist"></div>
+            <div class="row small mt muted"><span class="lay A">A</span> Xray export <span class="lay B">B</span> Legacy template
+              <span class="lay C">C</span> Numbered list <span class="lay D">D</span> Single-cell steps</div>
+          </div>
+          <div id="src-upload" class="mt" style="display:none">
+            <div class="drop" id="drop">Drop .docx files here or <b>click to choose</b><input type="file" id="file-in" accept=".docx" multiple hidden></div>
+            <div id="up-list" class="mt small"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Run</h2>
+          <div id="run-ai-warn"></div>
+          <div class="row">
+            <button class="btn primary big" id="btn-ai">Run AI converter</button>
+            <button class="btn big" id="btn-base">Run rule-based tool (before)</button>
+          </div>
+          <div class="mt">
+            <div class="row small"><b id="job-title">No job running</b><span class="spacer"></span><span id="job-count" class="muted"></span></div>
+            <div class="progress mt"><div id="job-bar"></div></div>
+            <div class="row small muted mt"><span id="job-time"></span><span class="spacer"></span><span id="job-eta"></span></div>
+          </div>
+          <div class="log mt" id="job-log"></div>
+          <div class="row mt" id="job-done" style="display:none">
+            <span class="pill good">Finished</span><span class="spacer"></span>
+            <button class="btn primary" data-goto="results">Review results &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 3 RESULTS -->
+    <section class="page" id="page-results">
+      <div class="page-head"><div><div class="eyebrow">Step 3</div><h1>Review results</h1>
+        <p>Every converted test case, with the original text next to the result. Flagged test cases need a quick human check before import.</p></div>
+        <div class="row"><select id="run-sel" class="btn"></select></div></div>
+      <div id="res-empty" class="card empty" style="display:none"><b>No conversion yet</b>Run a conversion first.</div>
+      <div id="res-body">
+        <div class="grid g5" id="res-kpis"></div>
+        <div class="row mt">
+          <a class="btn primary" id="dl-csv">Download Zephyr import CSV</a>
+          <a class="btn" id="dl-xlsx">Download review workbook (Excel)</a>
+          <span class="spacer"></span><span class="small muted" id="res-meta"></span>
+        </div>
+        <div class="split mt">
+          <div class="card">
+            <div class="filters">
+              <select id="f-issue"><option value="">All test cases</option><option value="__review">Needs review</option><option value="__clean">No issues</option></select>
+              <select id="f-doc"><option value="">All documents</option></select>
+              <input id="f-text" placeholder="Search name or key..." style="flex:1;min-width:140px">
+            </div>
+            <div class="table-wrap"><table class="t" id="case-table"><thead><tr><th>Key</th><th>Name</th><th class="num">Steps</th><th>Priority</th><th>Check</th></tr></thead><tbody></tbody></table></div>
+            <div class="small muted mt" id="case-count"></div>
+          </div>
+          <div class="card detail" id="detail"><div class="empty"><b>Select a test case</b>Click a row to see the original text and the converted result.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 4 COMPARE -->
+    <section class="page" id="page-compare">
+      <div class="page-head"><div><div class="eyebrow">Step 4 - Result</div><h1>Before vs After</h1>
+        <p>Same documents, three ways: manual work, the rule-based tool, and the AI converter.</p></div>
+        <div class="row small"><span class="muted">AI run</span><select id="cmp-ai" class="btn"></select><span class="muted">Rule-based run</span><select id="cmp-base" class="btn"></select></div></div>
+      <div id="cmp-body"></div>
+    </section>
+
+    <!-- ============================ 5 ACCURACY -->
+    <section class="page" id="page-accuracy">
+      <div class="page-head"><div><div class="eyebrow">Step 5 - proof</div><h1>Accuracy check</h1>
+        <p>The sample documents were generated from a known answer key, so every field the converter produces can be checked automatically.</p></div>
+        <div class="row"><select id="acc-sel" class="btn"></select></div></div>
+      <div id="acc-body"></div>
+    </section>
+
+    <!-- ============================ 6 HOW -->
+    <section class="page" id="page-how">
+      <div class="page-head"><div><div class="eyebrow">Architecture</div><h1>How it works</h1>
+        <p>Everything runs on this laptop. No internet, no cloud account and no company data are needed for the demo.</p></div></div>
+      <div class="card">
+        <svg class="arch" viewBox="0 0 1180 300" role="img" aria-label="Architecture diagram">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a879c"/></marker></defs>
+          <g font-family="Segoe UI, system-ui, sans-serif" font-size="13">
+            <rect x="10" y="95" width="150" height="90" rx="10" fill="#f6f7f9" stroke="#c9d2de"/>
+            <text x="85" y="128" text-anchor="middle" font-weight="600">Word files</text>
+            <text x="85" y="148" text-anchor="middle" fill="#44526a" font-size="12">Xray export or</text>
+            <text x="85" y="164" text-anchor="middle" fill="#44526a" font-size="12">hand-written specs</text>
+            <rect x="200" y="95" width="160" height="90" rx="10" fill="#fff" stroke="#c9d2de"/>
+            <text x="280" y="128" text-anchor="middle" font-weight="600">1. Read &amp; split</text>
+            <text x="280" y="148" text-anchor="middle" fill="#44526a" font-size="12">tables + text in order,</text>
+            <text x="280" y="164" text-anchor="middle" fill="#44526a" font-size="12">one chunk per test case</text>
+            <rect x="400" y="60" width="210" height="160" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="1.5"/>
+            <text x="505" y="90" text-anchor="middle" font-weight="700" fill="#083f78">2. AI extraction</text>
+            <text x="505" y="112" text-anchor="middle" fill="#083f78" font-size="12">Local model (Ollama)</text>
+            <text x="505" y="130" text-anchor="middle" fill="#083f78" font-size="12">fills a fixed JSON form</text>
+            <rect x="425" y="146" width="160" height="56" rx="8" fill="#fff" stroke="#9cc2ea"/>
+            <text x="505" y="168" text-anchor="middle" font-size="12" font-weight="600">Self-check loop</text>
+            <text x="505" y="186" text-anchor="middle" font-size="11.5" fill="#44526a">step count + text match</text>
+            <rect x="650" y="95" width="170" height="90" rx="10" fill="#fff" stroke="#c9d2de"/>
+            <text x="735" y="128" text-anchor="middle" font-weight="600">3. Zephyr rules</text>
+            <text x="735" y="148" text-anchor="middle" fill="#44526a" font-size="12">priority, status, folder,</text>
+            <text x="735" y="164" text-anchor="middle" fill="#44526a" font-size="12">labels, coverage mapping</text>
+            <rect x="860" y="95" width="150" height="90" rx="10" fill="#fff4e0" stroke="#e6b866"/>
+            <text x="935" y="128" text-anchor="middle" font-weight="600">4. Quality review</text>
+            <text x="935" y="148" text-anchor="middle" fill="#6b4200" font-size="12">missing / vague /</text>
+            <text x="935" y="164" text-anchor="middle" fill="#6b4200" font-size="12">duplicate / invalid</text>
+            <rect x="1045" y="70" width="125" height="60" rx="10" fill="#e7f6ec" stroke="#8fd1a8"/>
+            <text x="1107" y="96" text-anchor="middle" font-weight="600">Zephyr CSV</text>
+            <text x="1107" y="114" text-anchor="middle" font-size="11.5" fill="#0d4f29">import file</text>
+            <rect x="1045" y="150" width="125" height="60" rx="10" fill="#e7f6ec" stroke="#8fd1a8"/>
+            <text x="1107" y="176" text-anchor="middle" font-weight="600">Review Excel</text>
+            <text x="1107" y="194" text-anchor="middle" font-size="11.5" fill="#0d4f29">issues + summary</text>
+            <path d="M160 140 H195" stroke="#7a879c" stroke-width="1.5" marker-end="url(#ar)"/>
+            <path d="M360 140 H395" stroke="#7a879c" stroke-width="1.5" marker-end="url(#ar)"/>
+            <path d="M610 140 H645" stroke="#7a879c" stroke-width="1.5" marker-end="url(#ar)"/>
+            <path d="M820 140 H855" stroke="#7a879c" stroke-width="1.5" marker-end="url(#ar)"/>
+            <path d="M1010 130 L1040 105" stroke="#7a879c" stroke-width="1.5" marker-end="url(#ar)"/>
+            <path d="M1010 150 L1040 175" stroke="#7a879c" stroke-width="1.5" marker-end="url(#ar)"/>
+            <text x="505" y="250" text-anchor="middle" fill="#44526a" font-size="12">Runs on the laptop GPU - no internet, no cloud account, no data leaves the machine</text>
+          </g>
+        </svg>
+      </div>
+      <div class="grid g3 mt">
+        <div class="card"><h3>Why AI and rules together</h3><p class="small muted" style="margin:0">The AI does what rules cannot: understand different layouts and wording. Python rules do what must be exact: Zephyr value mapping, validation and duplicate checks. The AI never decides alone - every answer is checked.</p></div>
+        <div class="card"><h3>Demo vs production</h3><p class="small muted" style="margin:0">Demo: sample documents, local open-source model, Zephyr CSV checked against SmartBear's import rules. In production: real Xray exports, a company-approved AI model, import into the company Jira/Zephyr. The tool itself stays the same.</p></div>
+        <div class="card"><h3>Next steps</h3><p class="small muted" style="margin:0">1) Test-import one CSV into a live Zephyr project. 2) Connect the Jira REST API to import directly. 3) Add more source formats (Excel, PDF). 4) Reuse the engine for other document conversions (PO, BOM, reports).</p></div>
+      </div>
+    </section>
+    <!-- ============================ 7 TEAM -->
+    <section class="page" id="page-team">
+      <div class="page-head"><div><div class="eyebrow">Step 7</div><h1>Team &amp; activity</h1>
+        <p>Who has an account, and who did what. Every conversion, AI fix, manual fix and edit is recorded with the person's name, staff ID and role.</p></div></div>
+      <div id="team-body"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- sign-in screen -->
+<div class="auth" id="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="boot-logo"><div class="logo-mark">AI</div><div><b>AI Test Case Migrator</b><span>Xray &rarr; Zephyr Scale</span></div></div>
+      <h2>Convert, review and fix test cases with a local AI.</h2>
+      <ul class="auth-points">
+        <li><b>Converts any layout</b><span>Word test specs to a Zephyr Scale import file</span></li>
+        <li><b>Finds and fixes problems</b><span>AI suggests the fix, a person approves it</span></li>
+        <li><b>Every change is traceable</b><span>Each action is saved with the person who did it</span></li>
+      </ul>
+      <div class="auth-seats"><div class="row small"><span>Accounts used</span><span class="spacer"></span><b id="seat-txt"></b></div>
+        <div class="seat-bar"><div id="seat-bar"></div></div></div>
+      <div class="auth-foot">Runs offline on this laptop &middot; Demo replica</div>
+    </div>
+    <div class="auth-form">
+      <div class="auth-tabs"><button class="on" data-auth="login">Sign in</button><button data-auth="register">Create account</button></div>
+      <form id="f-login" autocomplete="off">
+        <h2>Welcome back</h2><p class="muted small">Sign in to continue.</p>
+        <label>Username</label><input id="l-user" autocomplete="username" required>
+        <label>Password</label><div class="pw"><input id="l-pass" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" tabindex="-1">Show</button></div>
+        <div class="auth-err" id="l-err"></div>
+        <button class="btn primary big wide" type="submit">Sign in</button>
+        <p class="small muted center">No account yet? <a href="#" data-auth="register">Create one</a></p>
+      </form>
+      <form id="f-register" autocomplete="off" hidden>
+        <h2>Create your account</h2><p class="muted small" id="r-note"></p>
+        <div class="grid g2 tight"><div><label>Full name</label><input id="r-name" required placeholder="e.g. Sash Varma"></div>
+          <div><label>Staff ID</label><input id="r-staff" required placeholder="e.g. FX123456"></div></div>
+        <div class="grid g2 tight"><div><label>Role</label><select id="r-role" required></select></div>
+          <div><label>Username</label><input id="r-user" required placeholder="3-20 letters / numbers"></div></div>
+        <div class="grid g2 tight"><div><label>Password</label><div class="pw"><input id="r-pass" type="password" required placeholder="at least 6 characters"><button type="button" class="pw-eye" tabindex="-1">Show</button></div></div>
+          <div><label>Confirm password</label><input id="r-pass2" type="password" required></div></div>
+        <div class="auth-err" id="r-err"></div>
+        <button class="btn primary big wide" type="submit" id="r-btn">Create account &amp; sign in</button>
+        <p class="small muted center">Your password is saved only as a secure hash. Nobody can read it.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- startup screen (shown when opened by the launcher) -->
+<div class="boot" id="boot" hidden>
+  <div class="boot-card">
+    <div class="boot-logo"><div class="logo-mark">AI</div><div><b>AI Test Case Migrator</b><span>Xray &rarr; Zephyr Scale</span></div></div>
+    <ul class="boot-steps">
+      <li id="bs-engine"><i></i><div><b>Starting AI engine</b><span>Ollama, running locally</span></div></li>
+      <li id="bs-model"><i></i><div><b>Checking AI model</b><span id="bs-model-sub"></span></div></li>
+      <li id="bs-gpu"><i></i><div><b>Loading model onto the GPU</b><span id="bs-gpu-sub">First start can take 10-30 seconds</span></div></li>
+      <li id="bs-ready"><i></i><div><b>Ready</b><span>Everything runs offline on this laptop</span></div></li>
+    </ul>
+    <div id="boot-extra"></div>
+  </div>
+</div>
+
+<!-- shown after Exit -->
+<div class="boot" id="bye" hidden>
+  <div class="boot-card" style="text-align:center">
+    <div class="boot-logo" style="justify-content:center"><div class="logo-mark">AI</div></div>
+    <h2 id="bye-title" style="margin:6px 0">Stopping...</h2>
+    <p class="muted" id="bye-sub">Saving and closing the AI engine.</p>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

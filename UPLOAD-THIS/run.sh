@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Mac / Linux: first time:  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && ollama pull qwen2.5:7b
+cd "$(dirname "$0")"
+[ -d .venv ] || { python3 -m venv .venv && .venv/bin/pip install -r requirements.txt; }
+.venv/bin/python app.py
